@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>yt-tksub | Turkish Video Subtitle Translator</title>
+    <meta name="description" content="Automatically translate Turkish YouTube videos with AI-powered subtitles in 12+ languages">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">🎬</span>
+                <span class="logo-text">yt-tksub</span>
+            </div>
+            <p class="tagline">Transform Turkish videos with AI-powered subtitles in 12+ languages</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- URL Input Section -->
+            <section class="input-section" id="inputSection">
+                <div class="input-card">
+                    <h2 class="section-title">Paste YouTube URL</h2>
+                    <p class="section-description">
+                        Enter the URL of any Turkish YouTube video and choose your target language. 
+                        Our AI will transcribe, translate, and burn subtitles directly into the video.
+                    </p>
+                    
+                    <form id="urlForm" class="url-form">
+                        <div class="input-wrapper">
+                            <input 
+                                type="url" 
+                                id="youtubeUrl" 
+                                class="url-input" 
+                                placeholder="https://www.youtube.com/watch?v=..."
+                                required
+                                autocomplete="off"
+                            >
+                            <select id="targetLanguage" class="language-select">
+                                <option value="ar">🇸🇦 Arabic</option>
+                                <option value="en">🇬🇧 English</option>
+                                <option value="fr">🇫🇷 French</option>
+                                <option value="es">🇪🇸 Spanish</option>
+                                <option value="de">🇩🇪 German</option>
+                                <option value="it">🇮🇹 Italian</option>
+                                <option value="pt">🇵🇹 Portuguese</option>
+                                <option value="ru">🇷🇺 Russian</option>
+                                <option value="zh">🇨🇳 Chinese</option>
+                                <option value="ja">🇯🇵 Japanese</option>
+                                <option value="ko">🇰🇷 Korean</option>
+                                <option value="hi">🇮🇳 Hindi</option>
+                            </select>
+                            <select id="translationProvider" class="provider-select">
+                                <option value="google">🆓 Google (Free)</option>
+                                <option value="gpt4">⭐ GPT-4 (Premium)</option>
+                            </select>
+                            <button type="submit" class="submit-btn" id="submitBtn">
+                                <span class="btn-text">Process Video</span>
+                                <span class="btn-icon">→</span>
+                            </button>
+                        </div>
+                        <p class="input-hint">Supports youtube.com and youtu.be links • GPT-4 requires API key in .env</p>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Processing Section -->
+            <section class="processing-section hidden" id="processingSection">
+                <div class="processing-card">
+                    <div class="video-info" id="videoInfo">
+                        <h3 class="video-title" id="videoTitle">Processing your video...</h3>
+                    </div>
+
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-info">
+                            <span class="progress-stage" id="progressStage">Initializing...</span>
+                            <span class="progress-percent" id="progressPercent">0%</span>
+                        </div>
+                    </div>
+
+                    <div class="stages-timeline">
+                        <div class="stage" id="stage-pending">
+                            <div class="stage-indicator"></div>
+                            <span class="stage-label">Queued</span>
+                        </div>
+                        <div class="stage" id="stage-downloading">
+                            <div class="stage-indicator"></div>
+                            <span class="stage-label">Downloading</span>
+                        </div>
+                        <div class="stage" id="stage-transcribing">
+                            <div class="stage-indicator"></div>
+                            <span class="stage-label">Transcribing</span>
+                        </div>
+                        <div class="stage" id="stage-translating">
+                            <div class="stage-indicator"></div>
+                            <span class="stage-label">Translating</span>
+                        </div>
+                        <div class="stage" id="stage-burning_subtitles">
+                            <div class="stage-indicator"></div>
+                            <span class="stage-label">Burning Subs</span>
+                        </div>
+                        <div class="stage" id="stage-completed">
+                            <div class="stage-indicator"></div>
+                            <span class="stage-label">Complete</span>
+                        </div>
+                    </div>
+
+                    <p class="status-message" id="statusMessage">Your video is being processed...</p>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section hidden" id="resultsSection">
+                <div class="results-card">
+                    <div class="success-header">
+                        <span class="success-icon">✓</span>
+                        <h2 class="success-title">Your Video is Ready!</h2>
+                    </div>
+
+                    <div class="video-result-info" id="resultVideoInfo">
+                        <h3 class="result-video-title" id="resultVideoTitle">Video Title</h3>
+                    </div>
+
+                    <div class="download-grid" id="downloadGrid">
+                        <!-- Download buttons will be inserted here -->
+                    </div>
+
+                    <button class="new-video-btn" id="newVideoBtn">
+                        <span>Process Another Video</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Error Section -->
+            <section class="error-section hidden" id="errorSection">
+                <div class="error-card">
+                    <span class="error-icon">⚠</span>
+                    <h2 class="error-title">Processing Failed</h2>
+                    <p class="error-message" id="errorMessage">An error occurred while processing your video.</p>
+                    <button class="try-again-btn" id="tryAgainBtn">Try Again</button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Powered by OpenAI Whisper • Multi-Language Translation • FFmpeg</p>
+        </footer>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
